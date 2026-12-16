@@ -1,0 +1,2539 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Administration du CV — Éditeur statique</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-muted: #f1f5f9;
+        --border: #cbd5e1;
+        --border-soft: #e2e8f0;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --accent: #075985;
+        --accent-soft: #f0f9ff;
+        --accent-border: #bae6fd;
+        --danger: #b91c1c;
+        --danger-soft: #fef2f2;
+        --success: #047857;
+        --success-soft: #ecfdf5;
+        --radius: 12px;
+        --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a,
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      /* Topbar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .topbar-inner {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .monogram {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--text);
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0.04em;
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--success-soft);
+        color: var(--success);
+        border: 1px solid #a7f3d0;
+      }
+
+      .status-pill.is-warning {
+        background: #fffbeb;
+        color: #92400e;
+        border-color: #fde68a;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 13px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn:hover {
+        background: var(--surface-muted);
+        border-color: #94a3b8;
+      }
+
+      .btn-primary {
+        background: var(--text);
+        color: #fff;
+        border-color: var(--text);
+      }
+
+      .btn-primary:hover {
+        background: #1e293b;
+        border-color: #1e293b;
+      }
+
+      .btn-accent {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      .btn-accent:hover {
+        background: #0c4a6e;
+        border-color: #0c4a6e;
+      }
+
+      .btn-danger {
+        color: var(--danger);
+        border-color: #fecaca;
+        background: var(--danger-soft);
+      }
+
+      .btn-danger:hover {
+        background: #fee2e2;
+        border-color: #fca5a5;
+      }
+
+      .btn-sm {
+        padding: 5px 9px;
+        font-size: 12px;
+        border-radius: 6px;
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      /* Mobile view switcher */
+      .mobile-view-bar {
+        display: flex;
+        gap: 8px;
+        padding: 10px 16px 0;
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+
+      .mobile-view-bar .btn {
+        flex: 1;
+      }
+
+      /* Main workspace layout */
+      .workspace {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-view-bar {
+          display: none;
+        }
+        .workspace {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          padding: 20px 24px 40px;
+        }
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        border-radius: 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .is-hidden-mobile {
+        display: none;
+      }
+
+      @media (min-width: 1024px) {
+        .is-hidden-mobile {
+          display: block;
+        }
+      }
+
+      /* Alert banner */
+      .notice-banner {
+        max-width: 1440px;
+        margin: 14px auto 0;
+        padding: 0 16px;
+      }
+
+      @media (min-width: 1024px) {
+        .notice-banner {
+          padding: 0 24px;
+        }
+      }
+
+      .notice-box {
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: #0c4a6e;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 13px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .notice-box.is-hidden {
+        display: none;
+      }
+
+      /* Section tabs */
+      .tabs-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-soft);
+        background: #fcfdff;
+        border-radius: 16px 16px 0 0;
+      }
+
+      .tab-btn {
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .tab-btn:hover {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      .tab-btn[aria-selected="true"] {
+        background: var(--text);
+        color: #fff;
+      }
+
+      .editor-body {
+        padding: 18px 16px 24px;
+      }
+
+      @media (min-width: 640px) {
+        .editor-body {
+          padding: 20px 22px 26px;
+        }
+      }
+
+      .section-header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .section-help {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      /* Form controls */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 640px) {
+        .form-grid-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .field input[type="text"],
+      .field input[type="email"],
+      .field input[type="url"],
+      .field input[type="number"],
+      .field select,
+      .field textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        font-size: 14px;
+      }
+
+      .field textarea {
+        resize: vertical;
+        min-height: 82px;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        padding-top: 6px;
+      }
+
+      .range-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .range-row input[type="range"] {
+        flex: 1;
+      }
+
+      .range-row input[type="number"] {
+        width: 72px;
+      }
+
+      /* Repeater cards */
+      .item-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .item-card {
+        border: 1px solid var(--border-soft);
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 14px;
+      }
+
+      .item-card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .item-card-index {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .item-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .sublist-box {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--border);
+      }
+
+      .sublist-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .sublist-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .sublist-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .sublist-row input {
+        flex: 1;
+        padding: 7px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 13px;
+        background: #fff;
+      }
+
+      /* Photo uploader */
+      .photo-box {
+        border: 1px solid var(--border-soft);
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .photo-preview-frame {
+        width: 84px;
+        height: 84px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+        text-align: center;
+      }
+
+      .photo-preview-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .photo-meta {
+        flex: 1;
+        min-width: 210px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .photo-info {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      /* Live preview panel */
+      .preview-panel {
+        position: sticky;
+        top: 76px;
+        max-height: calc(100vh - 96px);
+        overflow-y: auto;
+      }
+
+      .preview-bar {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border-soft);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: #fcfdff;
+        border-radius: 16px 16px 0 0;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+
+      .preview-bar h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .preview-badge {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        border-radius: 999px;
+        padding: 2px 9px;
+      }
+
+      .preview-canvas {
+        padding: 18px;
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .cv-card {
+        background: #fff;
+        border: 1px solid var(--border-soft);
+        border-radius: 14px;
+        padding: 18px;
+      }
+
+      .cv-hero-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+      }
+
+      .cv-hero-photo {
+        width: 80px;
+        height: 80px;
+        border-radius: 14px;
+        object-fit: cover;
+        border: 1px solid var(--border-soft);
+        flex-shrink: 0;
+      }
+
+      .cv-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: #0c4a6e;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .cv-name {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .cv-title {
+        margin: 4px 0 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0c4a6e;
+      }
+
+      .cv-tagline {
+        margin: 8px 0 0;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .cv-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .cv-link-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none;
+        background: #fff;
+      }
+
+      .cv-highlights {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+        margin: 12px 0 0;
+      }
+
+      .cv-highlight-item {
+        background: var(--bg);
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+
+      .cv-highlight-item dt {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .cv-highlight-item dd {
+        margin: 2px 0 0;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .cv-section-head {
+        border-bottom: 1px solid var(--border-soft);
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .cv-eyebrow {
+        margin: 0;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+      }
+
+      .cv-section-title {
+        margin: 2px 0 0;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .cv-subcard {
+        border: 1px solid var(--border-soft);
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 12px;
+      }
+
+      .cv-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .cv-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      @media (min-width: 640px) {
+        .cv-grid-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .cv-row-between {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .cv-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--text);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .cv-pill-soft {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .cv-list {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: #334155;
+      }
+
+      .cv-list li + li {
+        margin-top: 4px;
+      }
+
+      .cv-progress-track {
+        margin-top: 6px;
+        height: 7px;
+        width: 100%;
+        border-radius: 999px;
+        background: #e2e8f0;
+        overflow: hidden;
+      }
+
+      .cv-progress-fill {
+        height: 100%;
+        background: var(--text);
+        border-radius: 999px;
+      }
+
+      .cv-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .cv-tag {
+        background: var(--bg);
+        border: 1px solid var(--border-soft);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      /* Publish feedback modal */
+      dialog {
+        border: 1px solid var(--border-soft);
+        border-radius: 16px;
+        padding: 22px;
+        max-width: 520px;
+        width: calc(100% - 32px);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      }
+
+      dialog::backdrop {
+        background: rgba(15, 23, 42, 0.45);
+      }
+
+      dialog h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+
+      dialog p,
+      dialog ol {
+        font-size: 14px;
+        color: #334155;
+      }
+
+      dialog code {
+        background: var(--surface-muted);
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: 13px;
+      }
+
+      .dialog-actions {
+        margin-top: 16px;
+        display: flex;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="monogram" aria-hidden="true">MA</span>
+          <div>
+            <h1 class="brand-title">Administration du CV</h1>
+            <span id="draft-status" class="status-pill" aria-live="polite">Chargement…</span>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <label class="btn" for="import-file-input">
+            Importer JSON / HTML
+            <input id="import-file-input" type="file" accept=".json,.html,application/json,text/html" class="sr-only" />
+          </label>
+          <button type="button" id="export-json-btn" class="btn">Exporter JSON</button>
+          <button type="button" id="reset-source-btn" class="btn">Recharger index.html</button>
+          <a href="./index.html" class="btn">Voir le CV</a>
+          <button type="button" id="publish-btn" class="btn btn-accent">Publier (index.html)</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice-banner">
+      <div id="notice-box" class="notice-box is-hidden" role="status" aria-live="polite">
+        <span id="notice-text"></span>
+        <button type="button" id="notice-dismiss" class="btn btn-sm">Fermer</button>
+      </div>
+    </div>
+
+    <div class="mobile-view-bar" role="group" aria-label="Changer la vue sur mobile">
+      <button type="button" id="view-editor-btn" class="btn btn-primary" aria-pressed="true">Éditeur</button>
+      <button type="button" id="view-preview-btn" class="btn" aria-pressed="false">Aperçu en direct</button>
+    </div>
+
+    <main class="workspace">
+      <section id="editor-panel" class="panel" aria-label="Formulaire d'édition du CV">
+        <div id="tabs-bar" class="tabs-bar" role="tablist" aria-label="Sections du CV"></div>
+        <div id="editor-body" class="editor-body"></div>
+      </section>
+
+      <aside id="preview-panel" class="panel preview-panel is-hidden-mobile" aria-label="Aperçu en direct du CV">
+        <div class="preview-bar">
+          <h2>Aperçu en direct</h2>
+          <span class="preview-badge">Mise à jour instantanée</span>
+        </div>
+        <div id="preview-canvas" class="preview-canvas"></div>
+      </aside>
+    </main>
+
+    <dialog id="publish-dialog" aria-labelledby="publish-dialog-title">
+      <h3 id="publish-dialog-title">Fichier index.html prêt</h3>
+      <p>
+        Le fichier <code>index.html</code> complet (contenant le bloc <code>&lt;script type="application/json" id="cv-data"&gt;</code> mis à jour) vient d'être téléchargé.
+      </p>
+      <ol>
+        <li>Remplacez le fichier <code>index.html</code> à la racine de votre projet par celui téléchargé.</li>
+        <li>Si vous publiez avec Vite, lancez <code>npm run build</code> puis déployez le dossier <code>dist/</code> (ou poussez sur GitHub).</li>
+      </ol>
+      <div class="dialog-actions">
+        <button type="button" id="close-publish-dialog" class="btn btn-primary">Compris</button>
+      </div>
+    </dialog>
+
+    <script>
+      (function () {
+        'use strict'
+
+        const STORAGE_KEY = 'mon-cv-admin-draft-v1'
+
+        const SECTIONS = [
+          { id: 'header', label: 'En-tête' },
+          { id: 'profile', label: 'Profil' },
+          { id: 'experiences', label: 'Expériences' },
+          { id: 'education', label: 'Formation' },
+          { id: 'skills', label: 'Compétences' },
+          { id: 'languages', label: 'Langues' },
+          { id: 'projects', label: 'Projets' },
+          { id: 'contact', label: 'Contact' },
+        ]
+
+        const DEFAULT_DATA = {
+          ui: {
+            skipLink: 'Aller au contenu principal',
+            brandMonogram: 'MA',
+            menuOpenLabel: 'Ouvrir le menu de navigation',
+            menuCloseLabel: 'Fermer le menu de navigation',
+            printButton: 'Imprimer / PDF',
+            printButtonAria: 'Imprimer le CV ou l’enregistrer en PDF',
+            mainNavAria: 'Navigation principale',
+            mobileNavAria: 'Navigation mobile',
+            sectionNav: [
+              { id: 'en-tete', label: 'Accueil' },
+              { id: 'profil', label: 'Profil' },
+              { id: 'experiences', label: 'Expériences' },
+              { id: 'formation', label: 'Formation' },
+              { id: 'competences', label: 'Compétences' },
+              { id: 'langues', label: 'Langues' },
+              { id: 'projets', label: 'Projets' },
+              { id: 'contact', label: 'Contact' },
+            ],
+            sections: {
+              profile: { id: 'profil', eyebrow: 'Présentation', title: 'Profil' },
+              experiences: { id: 'experiences', eyebrow: 'Parcours', title: 'Expériences' },
+              education: { id: 'formation', eyebrow: 'Parcours académique', title: 'Formation' },
+              skills: { id: 'competences', eyebrow: 'Savoir-faire & outils', title: 'Compétences' },
+              languages: { id: 'langues', eyebrow: 'Maîtrise linguistique', title: 'Langues' },
+              projects: { id: 'projets', eyebrow: 'Mises en pratique', title: 'Projets académiques' },
+              contact: { id: 'contact', eyebrow: 'Échanger', title: 'Contact' },
+            },
+          },
+          header: {
+            id: 'en-tete',
+            availabilityBadge: '',
+            name: '',
+            photo: '',
+            photoAlt: '',
+            title: '',
+            tagline: '',
+            links: [],
+            highlights: [],
+          },
+          profile: {
+            summary: '',
+            keywords: [],
+          },
+          experiences: [],
+          education: [],
+          skills: [],
+          languages: [],
+          projects: [],
+          contact: {
+            intro: '',
+            items: [],
+          },
+          footer: {
+            text: '',
+            legalLabel: 'Mentions légales',
+            legalHref: './mentions-legales.html',
+          },
+        }
+
+        const state = {
+          activeTab: 'header',
+          data: structuredClone(DEFAULT_DATA),
+          sourceTemplateHtml: null,
+        }
+
+        /* -------------------- Sécurité & Utilitaires -------------------- */
+
+        function el(tag, props, children) {
+          const node = document.createElement(tag)
+          if (props) {
+            for (const [key, val] of Object.entries(props)) {
+              if (val === undefined || val === null) continue
+              if (key === 'className') {
+                node.className = val
+              } else if (key === 'text') {
+                node.textContent = String(val)
+              } else if (key === 'checked') {
+                node.checked = Boolean(val)
+              } else if (key === 'disabled') {
+                node.disabled = Boolean(val)
+              } else if (key === 'value') {
+                node.value = String(val)
+              } else if (key.startsWith('on') && typeof val === 'function') {
+                node.addEventListener(key.slice(2).toLowerCase(), val)
+              } else {
+                node.setAttribute(key, String(val))
+              }
+            }
+          }
+          if (Array.isArray(children)) {
+            for (const child of children) {
+              if (child === null || child === undefined) continue
+              node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child)
+            }
+          }
+          return node
+        }
+
+        function sanitizeHref(rawHref) {
+          const value = String(rawHref ?? '').trim()
+          if (!value) return '#'
+          if (value.startsWith('#') || value.startsWith('./') || value.startsWith('/')) {
+            return value
+          }
+          try {
+            const parsed = new URL(value)
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
+              return value
+            }
+          } catch {
+            return '#'
+          }
+          return '#'
+        }
+
+        function sanitizePhotoDataUrl(rawUrl) {
+          const value = String(rawUrl ?? '').trim()
+          if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(value)) {
+            return value
+          }
+          return ''
+        }
+
+        function escapeHtmlAttribute(value) {
+          return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+        }
+
+        function safeJsonForScriptTag(obj) {
+          return JSON.stringify(obj, null, 2)
+            .replace(/</g, '\\u003c')
+            .replace(/>/g, '\\u003e')
+            .replace(/&/g, '\\u0026')
+        }
+
+        function mergeWithDefaults(parsed) {
+          const base = structuredClone(DEFAULT_DATA)
+          if (!parsed || typeof parsed !== 'object') return base
+          if (parsed.ui && typeof parsed.ui === 'object') {
+            base.ui = { ...base.ui, ...parsed.ui }
+            if (parsed.ui.sections && typeof parsed.ui.sections === 'object') {
+              base.ui.sections = { ...base.ui.sections, ...parsed.ui.sections }
+            }
+          }
+          if (parsed.header && typeof parsed.header === 'object') {
+            base.header = {
+              ...base.header,
+              ...parsed.header,
+              links: Array.isArray(parsed.header.links) ? parsed.header.links : [],
+              highlights: Array.isArray(parsed.header.highlights) ? parsed.header.highlights : [],
+              photo: sanitizePhotoDataUrl(parsed.header.photo || ''),
+            }
+          }
+          if (parsed.profile && typeof parsed.profile === 'object') {
+            base.profile = {
+              summary: String(parsed.profile.summary || ''),
+              keywords: Array.isArray(parsed.profile.keywords) ? parsed.profile.keywords.map(String) : [],
+            }
+          }
+          base.experiences = Array.isArray(parsed.experiences)
+            ? parsed.experiences.map((item) => ({
+                role: String(item.role || ''),
+                organization: String(item.organization || ''),
+                period: String(item.period || ''),
+                type: String(item.type || ''),
+                highlights: Array.isArray(item.highlights) ? item.highlights.map(String) : [],
+              }))
+            : []
+          base.education = Array.isArray(parsed.education)
+            ? parsed.education.map((item) => ({
+                degree: String(item.degree || ''),
+                institution: String(item.institution || ''),
+                period: String(item.period || ''),
+                badge: String(item.badge || ''),
+                details: String(item.details || ''),
+              }))
+            : []
+          base.skills = Array.isArray(parsed.skills)
+            ? parsed.skills.map((item) => ({
+                name: String(item.name || ''),
+                levelLabel: String(item.levelLabel || ''),
+                levelPercent: clampPercent(item.levelPercent),
+                details: String(item.details || ''),
+              }))
+            : []
+          base.languages = Array.isArray(parsed.languages)
+            ? parsed.languages.map((item) => ({
+                name: String(item.name || ''),
+                level: String(item.level || ''),
+                cefr: String(item.cefr || ''),
+                percent: clampPercent(item.percent),
+              }))
+            : []
+          base.projects = Array.isArray(parsed.projects)
+            ? parsed.projects.map((item) => ({
+                title: String(item.title || ''),
+                partner: String(item.partner || ''),
+                description: String(item.description || ''),
+              }))
+            : []
+          if (parsed.contact && typeof parsed.contact === 'object') {
+            base.contact = {
+              intro: String(parsed.contact.intro || ''),
+              items: Array.isArray(parsed.contact.items) ? parsed.contact.items : [],
+            }
+          }
+          if (parsed.footer && typeof parsed.footer === 'object') {
+            base.footer = { ...base.footer, ...parsed.footer }
+          }
+          return base
+        }
+
+        function clampPercent(val) {
+          const num = Number(val)
+          if (Number.isNaN(num)) return 0
+          return Math.max(0, Math.min(100, Math.round(num)))
+        }
+
+        function moveItem(arr, index, delta) {
+          const next = index + delta
+          if (next < 0 || next >= arr.length) return false
+          const [removed] = arr.splice(index, 1)
+          arr.splice(next, 0, removed)
+          return true
+        }
+
+        /* -------------------- Notifications & Stockage -------------------- */
+
+        function showNotice(message) {
+          const box = document.getElementById('notice-box')
+          const text = document.getElementById('notice-text')
+          if (!box || !text) return
+          text.textContent = message
+          box.classList.remove('is-hidden')
+        }
+
+        function hideNotice() {
+          const box = document.getElementById('notice-box')
+          if (box) box.classList.add('is-hidden')
+        }
+
+        function setStatus(label, isWarning) {
+          const pill = document.getElementById('draft-status')
+          if (!pill) return
+          pill.textContent = label
+          pill.classList.toggle('is-warning', Boolean(isWarning))
+        }
+
+        function saveDraft() {
+          try {
+            const payload = {
+              savedAt: new Date().toISOString(),
+              data: state.data,
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+            const timeLabel = new Date().toLocaleTimeString('fr-FR', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })
+            setStatus('Brouillon enregistré · ' + timeLabel, false)
+          } catch {
+            setStatus('Impossible d’enregistrer le brouillon (quota localStorage)', true)
+          }
+        }
+
+        function readDraft() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY)
+            if (!raw) return null
+            const parsed = JSON.parse(raw)
+            if (parsed && parsed.data) return parsed
+          } catch {
+            return null
+          }
+          return null
+        }
+
+        /* -------------------- Chargement & Publication HTML -------------------- */
+
+        function extractCvDataFromHtml(htmlString) {
+          const parser = new DOMParser()
+          const doc = parser.parseFromString(htmlString, 'text/html')
+          const scriptEl = doc.getElementById('cv-data')
+          if (!scriptEl) {
+            throw new Error('Bloc <script id="cv-data"> introuvable dans le fichier HTML.')
+          }
+          const parsed = JSON.parse(scriptEl.textContent || '{}')
+          return { parsed, htmlString }
+        }
+
+        function buildRootIndexTemplate(data) {
+          const safeTitle = escapeHtmlAttribute((data.header.name || 'CV en ligne') + ' — CV en ligne')
+          const safeDesc = escapeHtmlAttribute(
+            'CV en ligne de ' + (data.header.name || '') + ' — ' + (data.header.title || ''),
+          )
+          const indentedJson = safeJsonForScriptTag(data)
+            .split('\n')
+            .map((line) => '      ' + line)
+            .join('\n')
+
+          return (
+            '<!doctype html>\n' +
+            '<html lang="fr" class="scroll-smooth">\n' +
+            '  <head>\n' +
+            '    <meta charset="UTF-8" />\n' +
+            '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
+            '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n' +
+            '    <title>' + safeTitle + '</title>\n' +
+            '    <meta name="description" content="' + safeDesc + '" />\n' +
+            '  </head>\n' +
+            '  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-slate-900 selection:text-white print:bg-white print:text-black">\n' +
+            '    <div id="app"></div>\n\n' +
+            '    <script type="application/json" id="cv-data">\n' +
+            indentedJson + '\n' +
+            '    <\/script>\n\n' +
+            '    <script type="module" src="/src/main.js"><\/script>\n' +
+            '  </body>\n' +
+            '</html>\n'
+          )
+        }
+
+        function buildPublishedIndexHtml() {
+          const template = state.sourceTemplateHtml
+          const isCleanRootSource =
+            typeof template === 'string' &&
+            template.includes('src="/src/main.js"') &&
+            !template.includes('/@vite/client')
+
+          if (!isCleanRootSource) {
+            return buildRootIndexTemplate(state.data)
+          }
+
+          const indentedJson = safeJsonForScriptTag(state.data)
+            .split('\n')
+            .map((line) => '      ' + line)
+            .join('\n')
+
+          const safeTitle = escapeHtmlAttribute((state.data.header.name || 'CV en ligne') + ' — CV en ligne')
+          const safeDesc = escapeHtmlAttribute(
+            'CV en ligne de ' + (state.data.header.name || '') + ' — ' + (state.data.header.title || ''),
+          )
+
+          let updated = template.replace(
+            /(<script[^>]*id=["']cv-data["'][^>]*>)[\s\S]*?(<\/script>)/i,
+            (_, openTag, closeTag) => openTag + '\n' + indentedJson + '\n    ' + closeTag,
+          )
+          updated = updated.replace(/<title>[\s\S]*?<\/title>/i, () => '<title>' + safeTitle + '</title>')
+          updated = updated.replace(
+            /(<meta[^>]*name=["']description["'][^>]*content=)["'][^"']*["']/i,
+            (_, prefix) => prefix + '"' + safeDesc + '"',
+          )
+          return updated
+        }
+
+        async function fetchSourceIndexHtml() {
+          const candidates = ['./index.html', '/index.html', '../index.html']
+          for (const url of candidates) {
+            try {
+              const res = await fetch(url, { cache: 'no-store' })
+              if (!res.ok) continue
+              const text = await res.text()
+              const { parsed } = extractCvDataFromHtml(text)
+              return { parsed, htmlString: text }
+            } catch {
+              continue
+            }
+          }
+          return null
+        }
+
+        /* -------------------- Compression Photo (Canvas) -------------------- */
+
+        function compressImageFile(file) {
+          return new Promise((resolve, reject) => {
+            if (!file || !file.type.startsWith('image/')) {
+              reject(new Error('Veuillez sélectionner un fichier image valide (JPG, PNG ou WebP).'))
+              return
+            }
+
+            const objectUrl = URL.createObjectURL(file)
+            const img = new Image()
+
+            img.onload = () => {
+              try {
+                const maxSide = 320
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height))
+                const targetW = Math.max(1, Math.round(img.width * scale))
+                const targetH = Math.max(1, Math.round(img.height * scale))
+
+                const canvas = document.createElement('canvas')
+                canvas.width = targetW
+                canvas.height = targetH
+                const ctx = canvas.getContext('2d')
+                ctx.fillStyle = '#ffffff'
+                ctx.fillRect(0, 0, targetW, targetH)
+                ctx.drawImage(img, 0, 0, targetW, targetH)
+
+                let dataUrl = canvas.toDataURL('image/webp', 0.82)
+                if (!dataUrl.startsWith('data:image/webp')) {
+                  dataUrl = canvas.toDataURL('image/jpeg', 0.82)
+                }
+
+                // Réduit la qualité si le base64 dépasse ~65 Ko
+                let quality = 0.72
+                while (dataUrl.length > 65000 && quality >= 0.4) {
+                  const mime = dataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg'
+                  dataUrl = canvas.toDataURL(mime, quality)
+                  quality -= 0.1
+                }
+
+                URL.revokeObjectURL(objectUrl)
+                resolve({ dataUrl, width: targetW, height: targetH })
+              } catch (err) {
+                URL.revokeObjectURL(objectUrl)
+                reject(err)
+              }
+            }
+
+            img.onerror = () => {
+              URL.revokeObjectURL(objectUrl)
+              reject(new Error('Impossible de lire cette image.'))
+            }
+
+            img.src = objectUrl
+          })
+        }
+
+        /* -------------------- Helpers de formulaire -------------------- */
+
+        function createField(labelText, inputNode) {
+          const id = 'f-' + Math.random().toString(36).slice(2, 9)
+          inputNode.id = id
+          return el('div', { className: 'field' }, [
+            el('label', { for: id, text: labelText }),
+            inputNode,
+          ])
+        }
+
+        function createTextInput(value, onInput, placeholder, type) {
+          return el('input', {
+            type: type || 'text',
+            value: value ?? '',
+            placeholder: placeholder || '',
+            onInput: (e) => {
+              onInput(e.target.value)
+              onDataChanged()
+            },
+          })
+        }
+
+        function createTextArea(value, onInput, placeholder) {
+          return el('textarea', {
+            value: value ?? '',
+            placeholder: placeholder || '',
+            onInput: (e) => {
+              onInput(e.target.value)
+              onDataChanged()
+            },
+          })
+        }
+
+        function createReorderControls(arr, index, itemLabel) {
+          return el('div', { className: 'item-controls' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              text: 'Monter',
+              disabled: index === 0,
+              'aria-label': 'Monter ' + itemLabel,
+              onClick: () => {
+                if (moveItem(arr, index, -1)) {
+                  onDataChanged()
+                  renderEditorBody()
+                }
+              },
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              text: 'Descendre',
+              disabled: index === arr.length - 1,
+              'aria-label': 'Descendre ' + itemLabel,
+              onClick: () => {
+                if (moveItem(arr, index, 1)) {
+                  onDataChanged()
+                  renderEditorBody()
+                }
+              },
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-sm btn-danger',
+              text: 'Supprimer',
+              'aria-label': 'Supprimer ' + itemLabel,
+              onClick: () => {
+                arr.splice(index, 1)
+                onDataChanged()
+                renderEditorBody()
+              },
+            }),
+          ])
+        }
+
+        /* -------------------- Rendu des formulaires par section -------------------- */
+
+        function renderHeaderEditor(container) {
+          const h = state.data.header
+          const safePhoto = sanitizePhotoDataUrl(h.photo)
+          const approxKb = safePhoto ? Math.round((safePhoto.length * 3) / 4 / 1024) : 0
+
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'En-tête du CV' }),
+                el('p', {
+                  className: 'section-help',
+                  text: 'Identité, titre visé, photo compressée automatiquement et liens principaux.',
+                }),
+              ]),
+            ]),
+          )
+
+          const photoInput = el('input', {
+            type: 'file',
+            accept: 'image/jpeg,image/png,image/webp,image/*',
+            id: 'photo-upload-input',
+            className: 'sr-only',
+            onChange: async (e) => {
+              const file = e.target.files && e.target.files[0]
+              if (!file) return
+              try {
+                const res = await compressImageFile(file)
+                h.photo = res.dataUrl
+                if (!h.photoAlt) {
+                  h.photoAlt = 'Photo de ' + (h.name || 'profil')
+                }
+                onDataChanged()
+                renderEditorBody()
+                showNotice(
+                  'Photo compressée (' +
+                    res.width +
+                    '×' +
+                    res.height +
+                    ' px, ~' +
+                    Math.round((res.dataUrl.length * 3) / 4 / 1024) +
+                    ' Ko) et enregistrée dans le brouillon.',
+                )
+              } catch (err) {
+                showNotice(err.message || 'Erreur lors du traitement de la photo.')
+              }
+              e.target.value = ''
+            },
+          })
+
+          const photoPreview = el(
+            'div',
+            { className: 'photo-preview-frame' },
+            safePhoto
+              ? [el('img', { src: safePhoto, alt: h.photoAlt || h.name || 'Aperçu photo' })]
+              : [el('span', { text: 'Aucune photo' })],
+          )
+
+          const photoMeta = el('div', { className: 'photo-meta' }, [
+            el('div', { className: 'toolbar-actions' }, [
+              el('label', { for: 'photo-upload-input', className: 'btn btn-sm btn-primary', text: safePhoto ? 'Remplacer la photo' : 'Ajouter une photo' }),
+              photoInput,
+              safePhoto
+                ? el('button', {
+                    type: 'button',
+                    className: 'btn btn-sm btn-danger',
+                    text: 'Supprimer',
+                    onClick: () => {
+                      h.photo = ''
+                      onDataChanged()
+                      renderEditorBody()
+                    },
+                  })
+                : null,
+            ]),
+            el('p', {
+              className: 'photo-info',
+              text: safePhoto
+                ? 'Image intégrée en base64 (~' + approxKb + ' Ko, max 320 px).'
+                : 'La photo est redimensionnée (max 320 px) et compressée automatiquement dans votre navigateur.',
+            }),
+            createField(
+              'Texte alternatif de la photo (accessibilité)',
+              createTextInput(h.photoAlt, (v) => {
+                h.photoAlt = v
+              }, 'Photo de Marine ATIEH'),
+            ),
+          ])
+
+          container.appendChild(
+            el('div', { className: 'form-grid' }, [
+              el('div', { className: 'photo-box' }, [photoPreview, photoMeta]),
+              el('div', { className: 'form-grid form-grid-2' }, [
+                createField('Nom complet', createTextInput(h.name, (v) => (h.name = v))),
+                createField('Badge de disponibilité', createTextInput(h.availabilityBadge, (v) => (h.availabilityBadge = v))),
+              ]),
+              createField('Titre visé', createTextInput(h.title, (v) => (h.title = v))),
+              createField('Phrase d’accroche', createTextArea(h.tagline, (v) => (h.tagline = v))),
+            ]),
+          )
+
+          // Liens de l'en-tête
+          container.appendChild(
+            el('div', { className: 'sublist-box' }, [
+              el('div', { className: 'sublist-header' }, [
+                el('span', { className: 'sublist-title', text: 'Liens de l’en-tête' }),
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm btn-primary',
+                  text: '+ Ajouter un lien',
+                  onClick: () => {
+                    h.links.push({ type: 'website', label: '', href: 'https://', external: true, ariaLabel: '' })
+                    onDataChanged()
+                    renderEditorBody()
+                  },
+                }),
+              ]),
+              el(
+                'div',
+                { className: 'item-list' },
+                h.links.map((link, idx) =>
+                  el('div', { className: 'item-card' }, [
+                    el('div', { className: 'item-card-header' }, [
+                      el('span', { className: 'item-card-index', text: 'Lien #' + (idx + 1) }),
+                      createReorderControls(h.links, idx, 'lien ' + (idx + 1)),
+                    ]),
+                    el('div', { className: 'form-grid form-grid-2' }, [
+                      createField(
+                        'Type',
+                        el(
+                          'select',
+                          {
+                            value: link.type || 'website',
+                            onChange: (e) => {
+                              link.type = e.target.value
+                              onDataChanged()
+                            },
+                          },
+                          [
+                            el('option', { value: 'location', text: 'Localisation' }),
+                            el('option', { value: 'email', text: 'E-mail' }),
+                            el('option', { value: 'linkedin', text: 'LinkedIn' }),
+                            el('option', { value: 'website', text: 'Site web / Autre' }),
+                          ],
+                        ),
+                      ),
+                      createField('Libellé affiché', createTextInput(link.label, (v) => (link.label = v))),
+                      createField('URL / Destination', createTextInput(link.href, (v) => (link.href = v), 'https://... ou mailto:...')),
+                      createField('Libellé lecteur d’écran (aria-label)', createTextInput(link.ariaLabel, (v) => (link.ariaLabel = v))),
+                    ]),
+                    el('label', { className: 'checkbox-row' }, [
+                      el('input', {
+                        type: 'checkbox',
+                        checked: Boolean(link.external),
+                        onChange: (e) => {
+                          link.external = e.target.checked
+                          onDataChanged()
+                        },
+                      }),
+                      el('span', { text: 'Ouvrir dans un nouvel onglet (lien externe)' }),
+                    ]),
+                  ]),
+                ),
+              ),
+            ]),
+          )
+
+          // Points clés (highlights)
+          container.appendChild(
+            el('div', { className: 'sublist-box' }, [
+              el('div', { className: 'sublist-header' }, [
+                el('span', { className: 'sublist-title', text: 'Cartes clés sous l’en-tête' }),
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm btn-primary',
+                  text: '+ Ajouter un point clé',
+                  onClick: () => {
+                    h.highlights.push({ label: '', value: '' })
+                    onDataChanged()
+                    renderEditorBody()
+                  },
+                }),
+              ]),
+              el(
+                'div',
+                { className: 'item-list' },
+                h.highlights.map((hl, idx) =>
+                  el('div', { className: 'item-card' }, [
+                    el('div', { className: 'item-card-header' }, [
+                      el('span', { className: 'item-card-index', text: 'Point clé #' + (idx + 1) }),
+                      createReorderControls(h.highlights, idx, 'point clé ' + (idx + 1)),
+                    ]),
+                    el('div', { className: 'form-grid form-grid-2' }, [
+                      createField('Étiquette', createTextInput(hl.label, (v) => (hl.label = v))),
+                      createField('Valeur', createTextInput(hl.value, (v) => (hl.value = v))),
+                    ]),
+                  ]),
+                ),
+              ),
+            ]),
+          )
+        }
+
+        function renderProfileEditor(container) {
+          const p = state.data.profile
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'Profil' }),
+                el('p', { className: 'section-help', text: 'Texte de présentation et mots-clés associés.' }),
+              ]),
+            ]),
+          )
+
+          container.appendChild(
+            el('div', { className: 'form-grid' }, [
+              createField('Résumé du profil', createTextArea(p.summary, (v) => (p.summary = v))),
+            ]),
+          )
+
+          container.appendChild(
+            el('div', { className: 'sublist-box' }, [
+              el('div', { className: 'sublist-header' }, [
+                el('span', { className: 'sublist-title', text: 'Mots-clés' }),
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm btn-primary',
+                  text: '+ Ajouter un mot-clé',
+                  onClick: () => {
+                    p.keywords.push('')
+                    onDataChanged()
+                    renderEditorBody()
+                  },
+                }),
+              ]),
+              el(
+                'div',
+                null,
+                p.keywords.map((kw, idx) =>
+                  el('div', { className: 'sublist-row' }, [
+                    createTextInput(kw, (v) => (p.keywords[idx] = v), 'Mot-clé'),
+                    createReorderControls(p.keywords, idx, 'mot-clé ' + (idx + 1)),
+                  ]),
+                ),
+              ),
+            ]),
+          )
+        }
+
+        function renderExperiencesEditor(container) {
+          const list = state.data.experiences
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'Expériences' }),
+                el('p', { className: 'section-help', text: 'Ajoutez, supprimez ou réordonnez vos expériences et leurs missions.' }),
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                text: '+ Ajouter une expérience',
+                onClick: () => {
+                  list.unshift({ role: '', organization: '', period: '', type: '', highlights: [''] })
+                  onDataChanged()
+                  renderEditorBody()
+                },
+              }),
+            ]),
+          )
+
+          container.appendChild(
+            el(
+              'div',
+              { className: 'item-list' },
+              list.map((exp, idx) =>
+                el('div', { className: 'item-card' }, [
+                  el('div', { className: 'item-card-header' }, [
+                    el('span', { className: 'item-card-index', text: 'Expérience #' + (idx + 1) + (exp.role ? ' — ' + exp.role : '') }),
+                    createReorderControls(list, idx, 'expérience ' + (idx + 1)),
+                  ]),
+                  el('div', { className: 'form-grid form-grid-2' }, [
+                    createField('Intitulé du poste', createTextInput(exp.role, (v) => (exp.role = v))),
+                    createField('Organisation / Entreprise', createTextInput(exp.organization, (v) => (exp.organization = v))),
+                    createField('Période', createTextInput(exp.period, (v) => (exp.period = v))),
+                    createField('Type (ex. Stage, Associatif)', createTextInput(exp.type, (v) => (exp.type = v))),
+                  ]),
+                  el('div', { className: 'sublist-box' }, [
+                    el('div', { className: 'sublist-header' }, [
+                      el('span', { className: 'sublist-title', text: 'Missions / Points clés' }),
+                      el('button', {
+                        type: 'button',
+                        className: 'btn btn-sm btn-primary',
+                        text: '+ Ajouter un point',
+                        onClick: () => {
+                          exp.highlights.push('')
+                          onDataChanged()
+                          renderEditorBody()
+                        },
+                      }),
+                    ]),
+                    el(
+                      'div',
+                      null,
+                      exp.highlights.map((line, lineIdx) =>
+                        el('div', { className: 'sublist-row' }, [
+                          createTextInput(line, (v) => (exp.highlights[lineIdx] = v), 'Mission ou réalisation'),
+                          createReorderControls(exp.highlights, lineIdx, 'mission ' + (lineIdx + 1)),
+                        ]),
+                      ),
+                    ),
+                  ]),
+                ]),
+              ),
+            ),
+          )
+        }
+
+        function renderEducationEditor(container) {
+          const list = state.data.education
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'Formation' }),
+                el('p', { className: 'section-help', text: 'Diplômes, échanges universitaires et enseignements suivis.' }),
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                text: '+ Ajouter une formation',
+                onClick: () => {
+                  list.unshift({ degree: '', institution: '', period: '', badge: '', details: '' })
+                  onDataChanged()
+                  renderEditorBody()
+                },
+              }),
+            ]),
+          )
+
+          container.appendChild(
+            el(
+              'div',
+              { className: 'item-list' },
+              list.map((edu, idx) =>
+                el('div', { className: 'item-card' }, [
+                  el('div', { className: 'item-card-header' }, [
+                    el('span', { className: 'item-card-index', text: 'Formation #' + (idx + 1) + (edu.degree ? ' — ' + edu.degree : '') }),
+                    createReorderControls(list, idx, 'formation ' + (idx + 1)),
+                  ]),
+                  el('div', { className: 'form-grid form-grid-2' }, [
+                    createField('Diplôme / Intitulé', createTextInput(edu.degree, (v) => (edu.degree = v))),
+                    createField('Établissement', createTextInput(edu.institution, (v) => (edu.institution = v))),
+                    createField('Période', createTextInput(edu.period, (v) => (edu.period = v))),
+                    createField('Mention / Badge (optionnel)', createTextInput(edu.badge, (v) => (edu.badge = v))),
+                  ]),
+                  el('div', { className: 'form-grid', style: 'margin-top:12px;' }, [
+                    createField('Détails / Cours principaux (optionnel)', createTextArea(edu.details, (v) => (edu.details = v))),
+                  ]),
+                ]),
+              ),
+            ),
+          )
+        }
+
+        function renderSkillsEditor(container) {
+          const list = state.data.skills
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'Compétences' }),
+                el('p', { className: 'section-help', text: 'Compétences avec niveau (pourcentage et libellé).' }),
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                text: '+ Ajouter une compétence',
+                onClick: () => {
+                  list.push({ name: '', levelLabel: 'Opérationnel', levelPercent: 75, details: '' })
+                  onDataChanged()
+                  renderEditorBody()
+                },
+              }),
+            ]),
+          )
+
+          container.appendChild(
+            el(
+              'div',
+              { className: 'item-list' },
+              list.map((sk, idx) => {
+                const rangeInput = el('input', {
+                  type: 'range',
+                  min: '0',
+                  max: '100',
+                  value: String(clampPercent(sk.levelPercent)),
+                  onInput: (e) => {
+                    const val = clampPercent(e.target.value)
+                    sk.levelPercent = val
+                    numInput.value = String(val)
+                    onDataChanged()
+                  },
+                })
+                const numInput = el('input', {
+                  type: 'number',
+                  min: '0',
+                  max: '100',
+                  value: String(clampPercent(sk.levelPercent)),
+                  onInput: (e) => {
+                    const val = clampPercent(e.target.value)
+                    sk.levelPercent = val
+                    rangeInput.value = String(val)
+                    onDataChanged()
+                  },
+                })
+
+                return el('div', { className: 'item-card' }, [
+                  el('div', { className: 'item-card-header' }, [
+                    el('span', { className: 'item-card-index', text: 'Compétence #' + (idx + 1) + (sk.name ? ' — ' + sk.name : '') }),
+                    createReorderControls(list, idx, 'compétence ' + (idx + 1)),
+                  ]),
+                  el('div', { className: 'form-grid form-grid-2' }, [
+                    createField('Domaine de compétence', createTextInput(sk.name, (v) => (sk.name = v))),
+                    createField('Libellé de niveau', createTextInput(sk.levelLabel, (v) => (sk.levelLabel = v))),
+                  ]),
+                  el('div', { className: 'form-grid', style: 'margin-top:12px;' }, [
+                    el('div', { className: 'field' }, [
+                      el('label', { text: 'Niveau (%)' }),
+                      el('div', { className: 'range-row' }, [rangeInput, numInput]),
+                    ]),
+                    createField('Détails / Outils', createTextInput(sk.details, (v) => (sk.details = v))),
+                  ]),
+                ])
+              }),
+            ),
+          )
+        }
+
+        function renderLanguagesEditor(container) {
+          const list = state.data.languages
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'Langues' }),
+                el('p', { className: 'section-help', text: 'Langues parlées, niveau descriptif et code CECR.' }),
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                text: '+ Ajouter une langue',
+                onClick: () => {
+                  list.push({ name: '', level: '', cefr: 'B2', percent: 70 })
+                  onDataChanged()
+                  renderEditorBody()
+                },
+              }),
+            ]),
+          )
+
+          container.appendChild(
+            el(
+              'div',
+              { className: 'item-list' },
+              list.map((lang, idx) => {
+                const rangeInput = el('input', {
+                  type: 'range',
+                  min: '0',
+                  max: '100',
+                  value: String(clampPercent(lang.percent)),
+                  onInput: (e) => {
+                    const val = clampPercent(e.target.value)
+                    lang.percent = val
+                    numInput.value = String(val)
+                    onDataChanged()
+                  },
+                })
+                const numInput = el('input', {
+                  type: 'number',
+                  min: '0',
+                  max: '100',
+                  value: String(clampPercent(lang.percent)),
+                  onInput: (e) => {
+                    const val = clampPercent(e.target.value)
+                    lang.percent = val
+                    rangeInput.value = String(val)
+                    onDataChanged()
+                  },
+                })
+
+                return el('div', { className: 'item-card' }, [
+                  el('div', { className: 'item-card-header' }, [
+                    el('span', { className: 'item-card-index', text: 'Langue #' + (idx + 1) + (lang.name ? ' — ' + lang.name : '') }),
+                    createReorderControls(list, idx, 'langue ' + (idx + 1)),
+                  ]),
+                  el('div', { className: 'form-grid form-grid-2' }, [
+                    createField('Langue', createTextInput(lang.name, (v) => (lang.name = v))),
+                    createField('Niveau (ex. Niveau avancé)', createTextInput(lang.level, (v) => (lang.level = v))),
+                    createField('Badge (ex. C1, B2, Natif)', createTextInput(lang.cefr, (v) => (lang.cefr = v))),
+                    el('div', { className: 'field' }, [
+                      el('label', { text: 'Jauge (%)' }),
+                      el('div', { className: 'range-row' }, [rangeInput, numInput]),
+                    ]),
+                  ]),
+                ])
+              }),
+            ),
+          )
+        }
+
+        function renderProjectsEditor(container) {
+          const list = state.data.projects
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'Projets académiques' }),
+                el('p', { className: 'section-help', text: 'Missions de conseil, projets collectifs et études de cas.' }),
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary',
+                text: '+ Ajouter un projet',
+                onClick: () => {
+                  list.push({ title: '', partner: '', description: '' })
+                  onDataChanged()
+                  renderEditorBody()
+                },
+              }),
+            ]),
+          )
+
+          container.appendChild(
+            el(
+              'div',
+              { className: 'item-list' },
+              list.map((proj, idx) =>
+                el('div', { className: 'item-card' }, [
+                  el('div', { className: 'item-card-header' }, [
+                    el('span', { className: 'item-card-index', text: 'Projet #' + (idx + 1) + (proj.title ? ' — ' + proj.title : '') }),
+                    createReorderControls(list, idx, 'projet ' + (idx + 1)),
+                  ]),
+                  el('div', { className: 'form-grid form-grid-2' }, [
+                    createField('Titre du projet', createTextInput(proj.title, (v) => (proj.title = v))),
+                    createField('Organisation partenaire', createTextInput(proj.partner, (v) => (proj.partner = v))),
+                  ]),
+                  el('div', { className: 'form-grid', style: 'margin-top:12px;' }, [
+                    createField('Description', createTextArea(proj.description, (v) => (proj.description = v))),
+                  ]),
+                ]),
+              ),
+            ),
+          )
+        }
+
+        function renderContactEditor(container) {
+          const c = state.data.contact
+          const f = state.data.footer
+
+          container.appendChild(
+            el('div', { className: 'section-header-row' }, [
+              el('div', null, [
+                el('h2', { className: 'section-title', text: 'Contact & Pied de page' }),
+                el('p', { className: 'section-help', text: 'Coordonnées affichées (veillez à ne pas publier téléphone ou âge si non souhaité).' }),
+              ]),
+            ]),
+          )
+
+          container.appendChild(
+            el('div', { className: 'form-grid' }, [
+              createField('Phrase d’introduction', createTextArea(c.intro, (v) => (c.intro = v))),
+            ]),
+          )
+
+          container.appendChild(
+            el('div', { className: 'sublist-box' }, [
+              el('div', { className: 'sublist-header' }, [
+                el('span', { className: 'sublist-title', text: 'Moyens de contact' }),
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm btn-primary',
+                  text: '+ Ajouter un contact',
+                  onClick: () => {
+                    c.items.push({ type: 'website', label: '', value: '', href: '', external: false, ariaLabel: '' })
+                    onDataChanged()
+                    renderEditorBody()
+                  },
+                }),
+              ]),
+              el(
+                'div',
+                { className: 'item-list' },
+                c.items.map((item, idx) =>
+                  el('div', { className: 'item-card' }, [
+                    el('div', { className: 'item-card-header' }, [
+                      el('span', { className: 'item-card-index', text: 'Contact #' + (idx + 1) }),
+                      createReorderControls(c.items, idx, 'contact ' + (idx + 1)),
+                    ]),
+                    el('div', { className: 'form-grid form-grid-2' }, [
+                      createField(
+                        'Type',
+                        el(
+                          'select',
+                          {
+                            value: item.type || 'location',
+                            onChange: (e) => {
+                              item.type = e.target.value
+                              onDataChanged()
+                            },
+                          },
+                          [
+                            el('option', { value: 'location', text: 'Localisation' }),
+                            el('option', { value: 'email', text: 'E-mail' }),
+                            el('option', { value: 'linkedin', text: 'LinkedIn' }),
+                            el('option', { value: 'website', text: 'Site web / Autre' }),
+                          ],
+                        ),
+                      ),
+                      createField('Étiquette', createTextInput(item.label, (v) => (item.label = v))),
+                      createField('Texte affiché', createTextInput(item.value, (v) => (item.value = v))),
+                      createField('Lien (optionnel)', createTextInput(item.href || '', (v) => (item.href = v.trim() ? v : null), 'mailto:... ou https://...')),
+                      createField('Libellé lecteur d’écran', createTextInput(item.ariaLabel || '', (v) => (item.ariaLabel = v))),
+                    ]),
+                    el('label', { className: 'checkbox-row' }, [
+                      el('input', {
+                        type: 'checkbox',
+                        checked: Boolean(item.external),
+                        onChange: (e) => {
+                          item.external = e.target.checked
+                          onDataChanged()
+                        },
+                      }),
+                      el('span', { text: 'Lien externe (nouvel onglet)' }),
+                    ]),
+                  ]),
+                ),
+              ),
+            ]),
+          )
+
+          container.appendChild(
+            el('div', { className: 'sublist-box' }, [
+              el('div', { className: 'sublist-header' }, [
+                el('span', { className: 'sublist-title', text: 'Pied de page' }),
+              ]),
+              el('div', { className: 'form-grid form-grid-2' }, [
+                createField('Texte du pied de page', createTextInput(f.text, (v) => (f.text = v))),
+                createField('Lien mentions légales (texte)', createTextInput(f.legalLabel || '', (v) => (f.legalLabel = v))),
+                createField('Lien mentions légales (URL)', createTextInput(f.legalHref || '', (v) => (f.legalHref = v))),
+              ]),
+            ]),
+          )
+        }
+
+        function renderTabs() {
+          const bar = document.getElementById('tabs-bar')
+          bar.replaceChildren()
+          for (const sec of SECTIONS) {
+            bar.appendChild(
+              el('button', {
+                type: 'button',
+                role: 'tab',
+                className: 'tab-btn',
+                'aria-selected': state.activeTab === sec.id ? 'true' : 'false',
+                text: sec.label,
+                onClick: () => {
+                  state.activeTab = sec.id
+                  renderTabs()
+                  renderEditorBody()
+                },
+              }),
+            )
+          }
+        }
+
+        function renderEditorBody() {
+          const body = document.getElementById('editor-body')
+          body.replaceChildren()
+          switch (state.activeTab) {
+            case 'header':
+              renderHeaderEditor(body)
+              break
+            case 'profile':
+              renderProfileEditor(body)
+              break
+            case 'experiences':
+              renderExperiencesEditor(body)
+              break
+            case 'education':
+              renderEducationEditor(body)
+              break
+            case 'skills':
+              renderSkillsEditor(body)
+              break
+            case 'languages':
+              renderLanguagesEditor(body)
+              break
+            case 'projects':
+              renderProjectsEditor(body)
+              break
+            case 'contact':
+              renderContactEditor(body)
+              break
+          }
+        }
+
+        /* -------------------- Aperçu en direct (100% textContent, zéro innerHTML) -------------------- */
+
+        function renderPreviewSectionHead(meta) {
+          return el('div', { className: 'cv-section-head' }, [
+            el('p', { className: 'cv-eyebrow', text: meta.eyebrow || '' }),
+            el('h3', { className: 'cv-section-title', text: meta.title || '' }),
+          ])
+        }
+
+        function renderPreview() {
+          const canvas = document.getElementById('preview-canvas')
+          canvas.replaceChildren()
+          const d = state.data
+          const sec = d.ui.sections
+
+          // En-tête
+          const safePhoto = sanitizePhotoDataUrl(d.header.photo)
+          const heroText = el('div', { style: 'flex:1; min-width: 220px;' }, [
+            d.header.availabilityBadge ? el('span', { className: 'cv-badge', text: d.header.availabilityBadge }) : null,
+            el('h2', { className: 'cv-name', text: d.header.name || 'Sans nom' }),
+            d.header.title ? el('p', { className: 'cv-title', text: d.header.title }) : null,
+            d.header.tagline ? el('p', { className: 'cv-tagline', text: d.header.tagline }) : null,
+          ])
+
+          const heroTop = el('div', { className: 'cv-hero-top' }, [
+            heroText,
+            safePhoto
+              ? el('img', {
+                  className: 'cv-hero-photo',
+                  src: safePhoto,
+                  alt: d.header.photoAlt || d.header.name || 'Photo de profil',
+                })
+              : null,
+          ])
+
+          const heroLinks = el(
+            'div',
+            { className: 'cv-links' },
+            (d.header.links || []).map((link) =>
+              el('a', {
+                className: 'cv-link-chip',
+                href: sanitizeHref(link.href),
+                target: link.external ? '_blank' : null,
+                rel: link.external ? 'noopener noreferrer' : null,
+                text: link.label || link.href || 'Lien',
+              }),
+            ),
+          )
+
+          const heroHighlights = el(
+            'dl',
+            { className: 'cv-highlights' },
+            (d.header.highlights || []).map((hl) =>
+              el('div', { className: 'cv-highlight-item' }, [
+                el('dt', { text: hl.label }),
+                el('dd', { text: hl.value }),
+              ]),
+            ),
+          )
+
+          canvas.appendChild(el('section', { className: 'cv-card' }, [heroTop, heroLinks, heroHighlights]))
+
+          // Profil
+          canvas.appendChild(
+            el('section', { className: 'cv-card' }, [
+              renderPreviewSectionHead(sec.profile),
+              el('p', { style: 'margin:0; font-size:13px; color:#334155;', text: d.profile.summary }),
+              d.profile.keywords.length
+                ? el(
+                    'ul',
+                    { className: 'cv-tags' },
+                    d.profile.keywords.map((kw) => el('li', { className: 'cv-tag', text: kw })),
+                  )
+                : null,
+            ]),
+          )
+
+          // Expériences
+          canvas.appendChild(
+            el('section', { className: 'cv-card' }, [
+              renderPreviewSectionHead(sec.experiences),
+              el(
+                'div',
+                { className: 'cv-stack' },
+                d.experiences.map((exp) =>
+                  el('article', { className: 'cv-subcard' }, [
+                    el('div', { className: 'cv-row-between' }, [
+                      el('div', null, [
+                        el('strong', { style: 'display:block; font-size:14px;', text: exp.role }),
+                        el('span', { style: 'font-size:13px; font-weight:600; color:#0c4a6e;', text: exp.organization }),
+                      ]),
+                      el('div', { style: 'display:flex; gap:6px; flex-wrap:wrap;' }, [
+                        exp.type ? el('span', { className: 'cv-pill-soft', text: exp.type }) : null,
+                        exp.period ? el('span', { className: 'cv-pill', text: exp.period }) : null,
+                      ]),
+                    ]),
+                    exp.highlights.length
+                      ? el(
+                          'ul',
+                          { className: 'cv-list' },
+                          exp.highlights.map((line) => el('li', { text: line })),
+                        )
+                      : null,
+                  ]),
+                ),
+              ),
+            ]),
+          )
+
+          // Formation
+          canvas.appendChild(
+            el('section', { className: 'cv-card' }, [
+              renderPreviewSectionHead(sec.education),
+              el(
+                'div',
+                { className: 'cv-grid-2' },
+                d.education.map((edu) =>
+                  el('article', { className: 'cv-subcard' }, [
+                    el('div', { className: 'cv-row-between' }, [
+                      el('div', null, [
+                        el('strong', { style: 'display:block; font-size:14px;', text: edu.degree }),
+                        el('span', { style: 'font-size:13px; font-weight:600; color:#0c4a6e;', text: edu.institution }),
+                      ]),
+                      el('div', { style: 'display:flex; gap:6px; flex-wrap:wrap;' }, [
+                        edu.badge ? el('span', { className: 'cv-pill-soft', text: edu.badge }) : null,
+                        edu.period ? el('span', { className: 'cv-pill', text: edu.period }) : null,
+                      ]),
+                    ]),
+                    edu.details
+                      ? el('p', { style: 'margin:8px 0 0; font-size:12px; color:#334155;', text: edu.details })
+                      : null,
+                  ]),
+                ),
+              ),
+            ]),
+          )
+
+          // Compétences
+          canvas.appendChild(
+            el('section', { className: 'cv-card' }, [
+              renderPreviewSectionHead(sec.skills),
+              el(
+                'div',
+                { className: 'cv-grid-2' },
+                d.skills.map((sk) => {
+                  const pct = clampPercent(sk.levelPercent)
+                  return el('article', { className: 'cv-subcard' }, [
+                    el('div', { className: 'cv-row-between' }, [
+                      el('strong', { style: 'font-size:13px;', text: sk.name }),
+                      el('span', {
+                        style: 'font-size:12px; font-weight:600; color:#0c4a6e;',
+                        text: (sk.levelLabel ? sk.levelLabel + ' · ' : '') + pct + '%',
+                      }),
+                    ]),
+                    el('div', { className: 'cv-progress-track' }, [
+                      el('div', { className: 'cv-progress-fill', style: 'width:' + pct + '%' }),
+                    ]),
+                    sk.details
+                      ? el('p', { style: 'margin:6px 0 0; font-size:12px; color:#334155;', text: sk.details })
+                      : null,
+                  ])
+                }),
+              ),
+            ]),
+          )
+
+          // Langues
+          canvas.appendChild(
+            el('section', { className: 'cv-card' }, [
+              renderPreviewSectionHead(sec.languages),
+              el(
+                'div',
+                { className: 'cv-grid-2' },
+                d.languages.map((lang) => {
+                  const pct = clampPercent(lang.percent)
+                  return el('article', { className: 'cv-subcard' }, [
+                    el('div', { className: 'cv-row-between' }, [
+                      el('div', null, [
+                        el('strong', { style: 'display:block; font-size:14px;', text: lang.name }),
+                        el('span', { style: 'font-size:12px; color:#334155;', text: lang.level }),
+                      ]),
+                      lang.cefr ? el('span', { className: 'cv-pill', text: lang.cefr }) : null,
+                    ]),
+                    el('div', { className: 'cv-progress-track' }, [
+                      el('div', { className: 'cv-progress-fill', style: 'width:' + pct + '%; background:#075985;' }),
+                    ]),
+                  ])
+                }),
+              ),
+            ]),
+          )
+
+          // Projets
+          canvas.appendChild(
+            el('section', { className: 'cv-card' }, [
+              renderPreviewSectionHead(sec.projects),
+              el(
+                'div',
+                { className: 'cv-grid-2' },
+                d.projects.map((proj) =>
+                  el('article', { className: 'cv-subcard' }, [
+                    el('strong', { style: 'display:block; font-size:14px;', text: proj.title }),
+                    el('span', { style: 'display:block; font-size:13px; font-weight:600; color:#0c4a6e;', text: proj.partner }),
+                    el('p', { style: 'margin:6px 0 0; font-size:12px; color:#334155;', text: proj.description }),
+                  ]),
+                ),
+              ),
+            ]),
+          )
+
+          // Contact
+          canvas.appendChild(
+            el('section', { className: 'cv-card' }, [
+              renderPreviewSectionHead(sec.contact),
+              d.contact.intro
+                ? el('p', { style: 'margin:0 0 10px; font-size:13px; color:#334155;', text: d.contact.intro })
+                : null,
+              el(
+                'div',
+                { className: 'cv-grid-2' },
+                d.contact.items.map((item) =>
+                  el('div', { className: 'cv-subcard' }, [
+                    el('span', {
+                      style: 'display:block; font-size:10px; font-weight:700; text-transform:uppercase; color:#475569;',
+                      text: item.label,
+                    }),
+                    item.href
+                      ? el('a', {
+                          href: sanitizeHref(item.href),
+                          target: item.external ? '_blank' : null,
+                          rel: item.external ? 'noopener noreferrer' : null,
+                          style: 'font-size:13px; font-weight:600; color:#0c4a6e;',
+                          text: item.value,
+                        })
+                      : el('span', { style: 'font-size:13px; font-weight:600;', text: item.value }),
+                  ]),
+                ),
+              ),
+            ]),
+          )
+        }
+
+        function onDataChanged() {
+          saveDraft()
+          renderPreview()
+        }
+
+        /* -------------------- Téléchargement & Événements globaux -------------------- */
+
+        function downloadFile(filename, content, mimeType) {
+          const blob = new Blob([content], { type: mimeType })
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = filename
+          document.body.appendChild(a)
+          a.click()
+          a.remove()
+          setTimeout(() => URL.revokeObjectURL(url), 1000)
+        }
+
+        function setupGlobalControls() {
+          document.getElementById('notice-dismiss').addEventListener('click', hideNotice)
+
+          document.getElementById('export-json-btn').addEventListener('click', () => {
+            downloadFile('cv-data.json', JSON.stringify(state.data, null, 2), 'application/json;charset=utf-8')
+            showNotice('Fichier cv-data.json exporté.')
+          })
+
+          document.getElementById('import-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0]
+            if (!file) return
+            try {
+              const text = await file.text()
+              if (file.name.toLowerCase().endsWith('.html') || text.trim().startsWith('<')) {
+                const { parsed, htmlString } = extractCvDataFromHtml(text)
+                state.data = mergeWithDefaults(parsed)
+                state.sourceTemplateHtml = htmlString
+              } else {
+                const parsed = JSON.parse(text)
+                state.data = mergeWithDefaults(parsed)
+              }
+              saveDraft()
+              renderTabs()
+              renderEditorBody()
+              renderPreview()
+              showNotice('Données importées depuis « ' + file.name + ' ».')
+            } catch (err) {
+              showNotice('Import impossible : ' + (err.message || 'format invalide.'))
+            }
+            e.target.value = ''
+          })
+
+          document.getElementById('reset-source-btn').addEventListener('click', async () => {
+            if (!confirm('Remplacer le brouillon actuel par les données présentes dans index.html ?')) {
+              return
+            }
+            const loaded = await fetchSourceIndexHtml()
+            if (!loaded) {
+              showNotice('Impossible de lire index.html automatiquement (utilisez « Importer JSON / HTML » si vous ouvrez la page en file://).')
+              return
+            }
+            state.sourceTemplateHtml = loaded.htmlString
+            state.data = mergeWithDefaults(loaded.parsed)
+            saveDraft()
+            renderTabs()
+            renderEditorBody()
+            renderPreview()
+            showNotice('Données rechargées depuis index.html.')
+          })
+
+          const publishDialog = document.getElementById('publish-dialog')
+          document.getElementById('publish-btn').addEventListener('click', () => {
+            const fullHtml = buildPublishedIndexHtml()
+            downloadFile('index.html', fullHtml, 'text/html;charset=utf-8')
+            if (publishDialog && typeof publishDialog.showModal === 'function') {
+              publishDialog.showModal()
+            } else {
+              showNotice('Nouveau fichier index.html téléchargé. Placez-le à la racine du projet.')
+            }
+          })
+          document.getElementById('close-publish-dialog').addEventListener('click', () => {
+            if (publishDialog) publishDialog.close()
+          })
+
+          // Bascule mobile Éditeur / Aperçu
+          const editorPanel = document.getElementById('editor-panel')
+          const previewPanel = document.getElementById('preview-panel')
+          const viewEditorBtn = document.getElementById('view-editor-btn')
+          const viewPreviewBtn = document.getElementById('view-preview-btn')
+
+          viewEditorBtn.addEventListener('click', () => {
+            editorPanel.classList.remove('is-hidden-mobile')
+            previewPanel.classList.add('is-hidden-mobile')
+            viewEditorBtn.classList.add('btn-primary')
+            viewPreviewBtn.classList.remove('btn-primary')
+            viewEditorBtn.setAttribute('aria-pressed', 'true')
+            viewPreviewBtn.setAttribute('aria-pressed', 'false')
+          })
+
+          viewPreviewBtn.addEventListener('click', () => {
+            editorPanel.classList.add('is-hidden-mobile')
+            previewPanel.classList.remove('is-hidden-mobile')
+            viewPreviewBtn.classList.add('btn-primary')
+            viewEditorBtn.classList.remove('btn-primary')
+            viewPreviewBtn.setAttribute('aria-pressed', 'true')
+            viewEditorBtn.setAttribute('aria-pressed', 'false')
+          })
+        }
+
+        async function init() {
+          setupGlobalControls()
+
+          const draft = readDraft()
+          const source = await fetchSourceIndexHtml()
+
+          if (source) {
+            state.sourceTemplateHtml = source.htmlString
+          }
+
+          if (draft && draft.data) {
+            state.data = mergeWithDefaults(draft.data)
+            const dateStr = draft.savedAt
+              ? new Date(draft.savedAt).toLocaleString('fr-FR')
+              : 'localStorage'
+            setStatus('Brouillon restauré (' + dateStr + ')', false)
+            if (source) {
+              showNotice('Un brouillon local enregistré le ' + dateStr + ' a été restauré. Cliquez sur « Recharger index.html » pour repartir du fichier publié.')
+            }
+          } else if (source) {
+            state.data = mergeWithDefaults(source.parsed)
+            saveDraft()
+            showNotice('Données chargées depuis index.html.')
+          } else {
+            setStatus('Aucun fichier chargé (mode hors-ligne)', true)
+            showNotice('Impossible de lire index.html automatiquement (ex. ouverture en file://). Utilisez « Importer JSON / HTML » pour charger votre index.html ou un fichier JSON.')
+          }
+
+          renderTabs()
+          renderEditorBody()
+          renderPreview()
+        }
+
+        init()
+      })()
+    </script>
+  </body>
+</html>

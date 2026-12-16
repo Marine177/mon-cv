@@ -17,6 +17,41 @@ function escapeHtml(value) {
 }
 
 /**
+ * Validates href values to allow only safe navigation schemes and relative anchors/paths.
+ * @param {string} rawHref
+ * @returns {string}
+ */
+function sanitizeHref(rawHref) {
+  const value = String(rawHref ?? '').trim()
+  if (!value) return '#'
+  if (value.startsWith('#') || value.startsWith('./') || value.startsWith('/')) {
+    return value
+  }
+  try {
+    const parsed = new URL(value)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
+      return value
+    }
+  } catch {
+    return '#'
+  }
+  return '#'
+}
+
+/**
+ * Validates base64 image data URLs for profile photos.
+ * @param {string} rawUrl
+ * @returns {string}
+ */
+function sanitizePhotoDataUrl(rawUrl) {
+  const value = String(rawUrl ?? '').trim()
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(value)) {
+    return value
+  }
+  return ''
+}
+
+/**
  * Returns an inline decorative SVG icon for supported link/contact types.
  * @param {string} type
  * @returns {string}
@@ -37,6 +72,8 @@ function getIconSvg(type) {
       '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
     external:
       '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    website:
+      '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
   }
   return icons[type] ?? ''
 }
@@ -153,13 +190,27 @@ function renderNavbar(ui, header) {
 }
 
 function renderHeader(header) {
-  const linksHtml = header.links
+  const safePhoto = sanitizePhotoDataUrl(header.photo)
+  const photoHtml = safePhoto
+    ? `
+      <div data-hero-animate class="shrink-0">
+        <img
+          src="${escapeHtml(safePhoto)}"
+          alt="${escapeHtml(header.photoAlt || header.name)}"
+          class="h-24 w-24 rounded-2xl border border-slate-200 object-cover shadow-xs sm:h-28 sm:w-28 print:h-24 print:w-24"
+        />
+      </div>
+    `
+    : ''
+
+  const linksHtml = (header.links || [])
     .map((link) => {
       const targetAttr = link.external ? 'target="_blank" rel="noopener noreferrer"' : ''
       const externalIcon = link.external ? getIconSvg('external') : ''
+      const safeHref = sanitizeHref(link.href)
       return `
         <a
-          href="${escapeHtml(link.href)}"
+          href="${escapeHtml(safeHref)}"
           ${targetAttr}
           aria-label="${escapeHtml(link.ariaLabel || link.label)}"
           class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 print:border-slate-300 print:px-2.5 print:py-1 print:text-xs"
@@ -189,34 +240,37 @@ function renderHeader(header) {
       class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 print:rounded-none print:border-0 print:border-b print:border-slate-300 print:p-0 print:pb-5 print:shadow-none"
     >
       <div class="flex flex-col gap-5">
-        <div class="flex flex-col gap-3">
-          <p
-            data-hero-animate
-            class="inline-flex w-fit items-center rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900 print:border-slate-300 print:bg-white print:text-slate-800"
-          >
-            ${escapeHtml(header.availabilityBadge)}
-          </p>
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div class="flex flex-col gap-3">
+            <p
+              data-hero-animate
+              class="inline-flex w-fit items-center rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900 print:border-slate-300 print:bg-white print:text-slate-800"
+            >
+              ${escapeHtml(header.availabilityBadge)}
+            </p>
 
-          <h1
-            data-hero-animate
-            class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl print:text-3xl"
-          >
-            ${escapeHtml(header.name)}
-          </h1>
+            <h1
+              data-hero-animate
+              class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl print:text-3xl"
+            >
+              ${escapeHtml(header.name)}
+            </h1>
 
-          <p
-            data-hero-animate
-            class="text-base font-semibold leading-snug text-sky-900 sm:text-lg print:text-slate-800"
-          >
-            ${escapeHtml(header.title)}
-          </p>
+            <p
+              data-hero-animate
+              class="text-base font-semibold leading-snug text-sky-900 sm:text-lg print:text-slate-800"
+            >
+              ${escapeHtml(header.title)}
+            </p>
 
-          <p
-            data-hero-animate
-            class="max-w-3xl text-sm leading-relaxed text-slate-700 sm:text-base"
-          >
-            ${escapeHtml(header.tagline)}
-          </p>
+            <p
+              data-hero-animate
+              class="max-w-3xl text-sm leading-relaxed text-slate-700 sm:text-base"
+            >
+              ${escapeHtml(header.tagline)}
+            </p>
+          </div>
+          ${photoHtml}
         </div>
 
         <div data-hero-animate class="flex flex-wrap items-center gap-2.5">
@@ -508,10 +562,11 @@ function renderContact(sectionMeta, contact) {
     .map((item) => {
       const targetAttr = item.external ? 'target="_blank" rel="noopener noreferrer"' : ''
       const externalIcon = item.external ? getIconSvg('external') : ''
-      const content = item.href
+      const safeHref = item.href ? sanitizeHref(item.href) : null
+      const content = safeHref
         ? `
           <a
-            href="${escapeHtml(item.href)}"
+            href="${escapeHtml(safeHref)}"
             ${targetAttr}
             aria-label="${escapeHtml(item.ariaLabel || item.value)}"
             class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-900 underline decoration-sky-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 print:text-slate-900 print:no-underline"
@@ -688,8 +743,13 @@ function bootstrap() {
     </main>
 
     <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-600 print:hidden">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <p>${escapeHtml(footer.text)}</p>
+      <div class="mx-auto flex max-w-5xl flex-col items-center justify-center gap-2 px-4 sm:flex-row sm:gap-4 sm:px-6 lg:px-8">
+        <p>${escapeHtml(footer?.text || '')}</p>
+        ${
+          footer?.legalLabel && footer?.legalHref
+            ? `<a href="${escapeHtml(sanitizeHref(footer.legalHref))}" class="font-medium text-sky-900 underline decoration-sky-300 underline-offset-4 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">${escapeHtml(footer.legalLabel)}</a>`
+            : ''
+        }
       </div>
     </footer>
   `
