@@ -4,26 +4,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <title>Administration du CV — Éditeur statique</title>
     <meta name="robots" content="noindex, nofollow" />
     <style>
       :root {
-        --bg: #f8fafc;
+        --bg: #fafaf9;
         --surface: #ffffff;
-        --surface-muted: #f1f5f9;
-        --border: #cbd5e1;
-        --border-soft: #e2e8f0;
-        --text: #0f172a;
-        --text-muted: #475569;
-        --accent: #075985;
-        --accent-soft: #f0f9ff;
-        --accent-border: #bae6fd;
+        --surface-muted: #f5f5f4;
+        --border: #d6d3d1;
+        --border-soft: #e7e5e4;
+        --text: #1c1917;
+        --text-muted: #57534e;
+        --accent: #1e3a5f;
+        --accent-hover: #172554;
+        --accent-soft: #eff6ff;
+        --accent-border: #bfdbfe;
         --danger: #b91c1c;
         --danger-soft: #fef2f2;
         --success: #047857;
         --success-soft: #ecfdf5;
         --radius: 12px;
-        --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
 
       *,
@@ -34,11 +42,21 @@
 
       body {
         margin: 0;
-        font-family: var(--font);
+        font-family: var(--font-sans);
         background: var(--bg);
         color: var(--text);
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      .cv-name,
+      .cv-section-title,
+      .section-title {
+        font-family: var(--font-display);
       }
 
       a,
@@ -96,8 +114,9 @@
         width: 34px;
         height: 34px;
         border-radius: 8px;
-        background: var(--text);
+        background: var(--accent);
         color: #fff;
+        font-family: var(--font-display);
         font-weight: 700;
         font-size: 13px;
         display: inline-flex;
@@ -169,8 +188,8 @@
       }
 
       .btn-primary:hover {
-        background: #1e293b;
-        border-color: #1e293b;
+        background: #292524;
+        border-color: #292524;
       }
 
       .btn-accent {
@@ -180,8 +199,8 @@
       }
 
       .btn-accent:hover {
-        background: #0c4a6e;
-        border-color: #0c4a6e;
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
       }
 
       .btn-danger {
@@ -273,7 +292,7 @@
       .notice-box {
         background: var(--accent-soft);
         border: 1px solid var(--accent-border);
-        color: #0c4a6e;
+        color: var(--accent);
         border-radius: 12px;
         padding: 12px 16px;
         font-size: 13px;
@@ -295,7 +314,7 @@
         gap: 6px;
         padding: 14px 16px;
         border-bottom: 1px solid var(--border-soft);
-        background: #fcfdff;
+        background: #fafaf9;
         border-radius: 16px 16px 0 0;
       }
 
@@ -316,7 +335,7 @@
       }
 
       .tab-btn[aria-selected="true"] {
-        background: var(--text);
+        background: var(--accent);
         color: #fff;
       }
 
@@ -431,7 +450,7 @@
 
       .item-card {
         border: 1px solid var(--border-soft);
-        background: #f8fafc;
+        background: #fafaf9;
         border-radius: 12px;
         padding: 14px;
       }
@@ -500,7 +519,7 @@
       /* Photo uploader */
       .photo-box {
         border: 1px solid var(--border-soft);
-        background: #f8fafc;
+        background: #fafaf9;
         border-radius: 12px;
         padding: 14px;
         display: flex;
@@ -561,7 +580,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        background: #fcfdff;
+        background: #fafaf9;
         border-radius: 16px 16px 0 0;
         position: sticky;
         top: 0;
@@ -622,7 +641,7 @@
         border-radius: 999px;
         background: var(--accent-soft);
         border: 1px solid var(--accent-border);
-        color: #0c4a6e;
+        color: var(--accent);
         font-size: 11px;
         font-weight: 600;
         margin-bottom: 8px;
@@ -639,7 +658,7 @@
         margin: 4px 0 0;
         font-size: 14px;
         font-weight: 600;
-        color: #0c4a6e;
+        color: var(--accent);
       }
 
       .cv-tagline {
@@ -719,7 +738,7 @@
 
       .cv-subcard {
         border: 1px solid var(--border-soft);
-        background: #f8fafc;
+        background: #fafaf9;
         border-radius: 10px;
         padding: 12px;
       }
@@ -787,7 +806,7 @@
         height: 7px;
         width: 100%;
         border-radius: 999px;
-        background: #e2e8f0;
+        background: #e7e5e4;
         overflow: hidden;
       }
 
@@ -1042,10 +1061,11 @@
           if (value.startsWith('#') || value.startsWith('./') || value.startsWith('/')) {
             return value
           }
+          const normalized = /^www\./i.test(value) ? 'https://' + value : value
           try {
-            const parsed = new URL(value)
+            const parsed = new URL(normalized)
             if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
-              return value
+              return normalized
             }
           } catch {
             return '#'
@@ -1250,10 +1270,27 @@
             '    <meta charset="UTF-8" />\n' +
             '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
             '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n' +
+            '    <link rel="preconnect" href="https://fonts.googleapis.com" />\n' +
+            '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n' +
+            '    <link\n' +
+            '      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"\n' +
+            '      rel="stylesheet"\n' +
+            '    />\n' +
             '    <title>' + safeTitle + '</title>\n' +
             '    <meta name="description" content="' + safeDesc + '" />\n' +
+            '    <script>\n' +
+            '      (function () {\n' +
+            '        try {\n' +
+            '          var saved = localStorage.getItem(\'mon-cv-theme\');\n' +
+            '          var prefersDark = window.matchMedia(\'(prefers-color-scheme: dark)\').matches;\n' +
+            '          if (saved === \'dark\' || (!saved && prefersDark)) {\n' +
+            '            document.documentElement.classList.add(\'dark\');\n' +
+            '          }\n' +
+            '        } catch (e) {}\n' +
+            '      })();\n' +
+            '    <\/script>\n' +
             '  </head>\n' +
-            '  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-slate-900 selection:text-white print:bg-white print:text-black">\n' +
+            '  <body class="bg-[#fafaf9] text-[#1c1917] antialiased selection:bg-[#1e3a5f] selection:text-white dark:bg-[#0f1115] dark:text-[#f5f5f4] dark:selection:bg-[#93c5fd] dark:selection:text-[#0f172a] print:bg-white print:text-[#1c1917]">\n' +
             '    <div id="app"></div>\n\n' +
             '    <script type="application/json" id="cv-data">\n' +
             indentedJson + '\n' +
@@ -2238,7 +2275,7 @@
                     el('div', { className: 'cv-row-between' }, [
                       el('div', null, [
                         el('strong', { style: 'display:block; font-size:14px;', text: exp.role }),
-                        el('span', { style: 'font-size:13px; font-weight:600; color:#0c4a6e;', text: exp.organization }),
+                        el('span', { style: 'font-size:13px; font-weight:600; color:#1e3a5f;', text: exp.organization }),
                       ]),
                       el('div', { style: 'display:flex; gap:6px; flex-wrap:wrap;' }, [
                         exp.type ? el('span', { className: 'cv-pill-soft', text: exp.type }) : null,
@@ -2270,7 +2307,7 @@
                     el('div', { className: 'cv-row-between' }, [
                       el('div', null, [
                         el('strong', { style: 'display:block; font-size:14px;', text: edu.degree }),
-                        el('span', { style: 'font-size:13px; font-weight:600; color:#0c4a6e;', text: edu.institution }),
+                        el('span', { style: 'font-size:13px; font-weight:600; color:#1e3a5f;', text: edu.institution }),
                       ]),
                       el('div', { style: 'display:flex; gap:6px; flex-wrap:wrap;' }, [
                         edu.badge ? el('span', { className: 'cv-pill-soft', text: edu.badge }) : null,
@@ -2299,7 +2336,7 @@
                     el('div', { className: 'cv-row-between' }, [
                       el('strong', { style: 'font-size:13px;', text: sk.name }),
                       el('span', {
-                        style: 'font-size:12px; font-weight:600; color:#0c4a6e;',
+                        style: 'font-size:12px; font-weight:600; color:#1e3a5f;',
                         text: (sk.levelLabel ? sk.levelLabel + ' · ' : '') + pct + '%',
                       }),
                     ]),
@@ -2333,7 +2370,7 @@
                       lang.cefr ? el('span', { className: 'cv-pill', text: lang.cefr }) : null,
                     ]),
                     el('div', { className: 'cv-progress-track' }, [
-                      el('div', { className: 'cv-progress-fill', style: 'width:' + pct + '%; background:#075985;' }),
+                      el('div', { className: 'cv-progress-fill', style: 'width:' + pct + '%; background:#1e3a5f;' }),
                     ]),
                   ])
                 }),
@@ -2351,7 +2388,7 @@
                 d.projects.map((proj) =>
                   el('article', { className: 'cv-subcard' }, [
                     el('strong', { style: 'display:block; font-size:14px;', text: proj.title }),
-                    el('span', { style: 'display:block; font-size:13px; font-weight:600; color:#0c4a6e;', text: proj.partner }),
+                    el('span', { style: 'display:block; font-size:13px; font-weight:600; color:#1e3a5f;', text: proj.partner }),
                     el('p', { style: 'margin:6px 0 0; font-size:12px; color:#334155;', text: proj.description }),
                   ]),
                 ),
@@ -2380,7 +2417,7 @@
                           href: sanitizeHref(item.href),
                           target: item.external ? '_blank' : null,
                           rel: item.external ? 'noopener noreferrer' : null,
-                          style: 'font-size:13px; font-weight:600; color:#0c4a6e;',
+                          style: 'font-size:13px; font-weight:600; color:#1e3a5f;',
                           text: item.value,
                         })
                       : el('span', { style: 'font-size:13px; font-weight:600;', text: item.value }),

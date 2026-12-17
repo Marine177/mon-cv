@@ -4,10 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <title>Marine ATIEH — CV en ligne</title>
     <meta name="description" content="CV en ligne de Marine ATIEH — Étudiante Master 1 – Stratégie et management à l’international" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('mon-cv-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-slate-900 selection:text-white print:bg-white print:text-black">
+  <body class="bg-[#fafaf9] text-[#1c1917] antialiased selection:bg-[#1e3a5f] selection:text-white dark:bg-[#0f1115] dark:text-[#f5f5f4] dark:selection:bg-[#93c5fd] dark:selection:text-[#0f172a] print:bg-white print:text-[#1c1917]">
     <div id="app"></div>
 
     <script type="application/json" id="cv-data">
