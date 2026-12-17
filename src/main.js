@@ -263,14 +263,6 @@ function renderHeader(header) {
       <div class="flex flex-col gap-5">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div class="flex flex-col gap-3">
-            <p
-              data-hero-animate
-              class="inline-flex w-fit items-center gap-2 rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1 text-xs font-semibold text-[#1e3a5f] dark:border-[#1e3a5f] dark:bg-[#172554]/60 dark:text-[#bfdbfe] print:border-[#d6d3d1] print:bg-white print:text-[#1e3a5f]"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-[#1e3a5f] dark:bg-[#60a5fa]" aria-hidden="true"></span>
-              <span>${escapeHtml(header.availabilityBadge)}</span>
-            </p>
-
             <h1
               data-hero-animate
               class="text-3xl font-extrabold tracking-tight text-[#1c1917] dark:text-[#f5f5f4] sm:text-4xl print:text-3xl print:text-[#1c1917]"
